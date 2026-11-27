@@ -42,33 +42,30 @@
           <label><input type="radio" name="os" value="windows"><span>Windows</span></label>
           <label><input type="radio" name="os" value="linux"><span>Linux</span></label>
         </div>
-        <label class="version">
-          <span data-i18n="version">Wersja</span>
-          <select id="version" disabled></select>
-        </label>
       </div>
 
       <p class="notice" id="notice" role="status" hidden></p>
 
-      <div class="row installer" id="installer" hidden>
+      <div class="row installer" id="installer">
         <div class="info">
           <p class="name" data-i18n="installer_name">Instalator</p>
           <p class="desc" data-i18n="installer_desc"></p>
           <p class="spec" id="installer-hint"></p>
         </div>
         <span class="size" data-size></span>
-        <a class="btn btn-primary" id="installer-link" rel="noopener" data-i18n="installer_action">Pobierz instalator</a>
+        <a class="btn btn-primary" id="installer-link" aria-disabled="true" data-i18n="installer_action">Pobierz instalator</a>
       </div>
 
-      <ul class="list" id="variants">
+      <p class="meta" id="release-meta"></p>
+
+      <h2 class="variants-title" data-i18n="variants_title">Warianty dostępne w instalatorze</h2>
+      <ul class="list variants-info" id="variants">
         <li class="row" data-variant="base">
           <div class="info">
             <p class="name" data-i18n="base_name">Podstawowa</p>
             <p class="desc" data-i18n="base_desc"></p>
             <p class="spec" data-i18n-html="base_spec"></p>
           </div>
-          <span class="size" data-size></span>
-          <a class="btn btn-primary" data-action></a>
         </li>
         <li class="row" data-variant="cpu">
           <div class="info">
@@ -76,8 +73,6 @@
             <p class="desc" data-i18n="cpu_desc"></p>
             <p class="spec" data-i18n-html="cpu_spec"></p>
           </div>
-          <span class="size" data-size></span>
-          <a class="btn btn-secondary" data-action></a>
         </li>
         <li class="row" data-variant="gpu">
           <div class="info">
@@ -85,12 +80,8 @@
             <p class="desc" data-i18n="gpu_desc"></p>
             <p class="spec" data-i18n-html="gpu_spec"></p>
           </div>
-          <span class="size" data-size></span>
-          <a class="btn btn-secondary" data-action></a>
         </li>
       </ul>
-
-      <p class="meta" id="release-meta"></p>
     </section>
 
     <noscript><p class="notice">Do wyświetlenia aktualnej listy wersji potrzebny jest JavaScript. Wszystkie wydania są na stronie <a href="https://github.com/PDF-Diploma-Checker/diploma-checker-download/releases">GitHub Releases</a>.</p></noscript>
@@ -116,8 +107,13 @@
     </figure>
 
     <section class="versions" aria-labelledby="versions-title">
-      <h2 id="versions-title" data-i18n="all_title">Wszystkie wersje</h2>
-      <ul class="list" id="all-versions"></ul>
+      <details class="versions-dropdown" id="versions-details">
+        <summary class="versions-summary">
+          <span class="versions-heading" id="versions-title" data-i18n="prev_title">Poprzednie wersje</span>
+          <span class="versions-count" id="versions-count" hidden></span>
+        </summary>
+        <ul class="list" id="all-versions"></ul>
+      </details>
     </section>
   </main>
 
