@@ -75,11 +75,14 @@ const TEXT = {
     cli_download: "Pobierz",
     cli_part: (n) => `Część ${n}`,
     cli_meta: (tag) => `Wersja terminalowa z wydania ${tag}.`,
-    cli_windows_soon: "Wersja terminalowa na Windows będzie dostępna wkrótce.",
     cli_1: "Rozpakuj archiwum w wybranym folderze: <code>tar -xzf DiplomaChecker-linux-cli-cpu.tar.gz</code>",
     cli_2: "Uruchom program bez argumentów, aby rozpocząć sesję: <code>./DiplomaChecker-cli/DiplomaChecker-cli</code> Wpisz albo przeciągnij ścieżkę do pliku PDF. <strong>/pomoc</strong> wyświetla listę poleceń.",
     cli_3: "Albo sprawdź jedną pracę i zakończ: <code>./DiplomaChecker-cli/DiplomaChecker-cli praca.pdf</code> PDF z uwagami zostanie zapisany obok pracy. Wszystkie opcje: <strong>--help</strong>",
     cli_parts_note: "Plik większy niż 2 GB jest podzielony na części. Pobierz wszystkie i połącz je przed rozpakowaniem: <code>cat DiplomaChecker-linux-cli-gpu.tar.gz.* &gt; DiplomaChecker-linux-cli-gpu.tar.gz</code>",
+    cli_win_1: "Rozpakuj archiwum: kliknij plik prawym przyciskiem myszy i wybierz <strong>Wyodrębnij wszystkie</strong>.",
+    cli_win_2: "W rozpakowanym folderze otwórz terminal (prawy przycisk myszy, <strong>Otwórz w terminalu</strong>) i uruchom program bez argumentów, aby rozpocząć sesję: <code>.\\DiplomaChecker-cli\\DiplomaChecker-cli.exe</code> Wpisz albo przeciągnij ścieżkę do pliku PDF. <strong>/pomoc</strong> wyświetla listę poleceń.",
+    cli_win_3: "Albo sprawdź jedną pracę i zakończ: <code>.\\DiplomaChecker-cli\\DiplomaChecker-cli.exe praca.pdf</code> PDF z uwagami zostanie zapisany obok pracy. Wszystkie opcje: <strong>--help</strong>",
+    cli_win_parts_note: "Plik większy niż 2 GB jest podzielony na części. Pobierz wszystkie i połącz je w Wierszu polecenia (cmd) przed rozpakowaniem: <code>copy /b DiplomaChecker-windows-cli-gpu.zip.001 + DiplomaChecker-windows-cli-gpu.zip.002 DiplomaChecker-windows-cli-gpu.zip</code>",
   },
   en: {
     title: "Download DiplomaChecker",
@@ -144,11 +147,14 @@ const TEXT = {
     cli_download: "Download",
     cli_part: (n) => `Part ${n}`,
     cli_meta: (tag) => `Terminal version from release ${tag}.`,
-    cli_windows_soon: "The terminal version for Windows is coming soon.",
     cli_1: "Unpack the archive in a folder of your choice: <code>tar -xzf DiplomaChecker-linux-cli-cpu.tar.gz</code>",
     cli_2: "Run it without arguments to start a session: <code>./DiplomaChecker-cli/DiplomaChecker-cli</code> Type or drop the path of a PDF file. <strong>/help</strong> lists the commands.",
     cli_3: "Or check one thesis and exit: <code>./DiplomaChecker-cli/DiplomaChecker-cli thesis.pdf</code> The annotated PDF is saved next to the thesis. All options: <strong>--help</strong>",
     cli_parts_note: "A file bigger than 2 GB is split into parts. Download all of them and join them before unpacking: <code>cat DiplomaChecker-linux-cli-gpu.tar.gz.* &gt; DiplomaChecker-linux-cli-gpu.tar.gz</code>",
+    cli_win_1: "Unpack the archive: right-click the file and choose <strong>Extract All</strong>.",
+    cli_win_2: "In the unpacked folder open a terminal (right-click, <strong>Open in Terminal</strong>) and run the program without arguments to start a session: <code>.\\DiplomaChecker-cli\\DiplomaChecker-cli.exe</code> Type or drop the path of a PDF file. <strong>/help</strong> lists the commands.",
+    cli_win_3: "Or check one thesis and exit: <code>.\\DiplomaChecker-cli\\DiplomaChecker-cli.exe thesis.pdf</code> The annotated PDF is saved next to the thesis. All options: <strong>--help</strong>",
+    cli_win_parts_note: "A file bigger than 2 GB is split into parts. Download all of them and join them in the Command Prompt (cmd) before unpacking: <code>copy /b DiplomaChecker-windows-cli-gpu.zip.001 + DiplomaChecker-windows-cli-gpu.zip.002 DiplomaChecker-windows-cli-gpu.zip</code>",
   },
 };
 
@@ -354,13 +360,10 @@ function renderCli() {
     }
   }
 
-  // the steps are for Linux (tar, ./); Windows gets its own once there is a Windows build
-  $("#cli-steps").hidden = state.os !== "linux";
-  $("#cli-parts-note").hidden = state.os !== "linux";
+  for (const el of $$("[data-cli-os]")) el.hidden = el.dataset.cliOs !== state.os;
 
   const meta = $("#cli-meta");
-  if (state.os === "windows" && state.loaded && !tags.size) meta.textContent = tr("cli_windows_soon");
-  else meta.textContent = tags.size ? [...tags].map((tag) => TEXT[state.lang].cli_meta(tag)).join(" ") : "";
+  meta.textContent = tags.size ? [...tags].map((tag) => TEXT[state.lang].cli_meta(tag)).join(" ") : "";
 }
 
 function renderNotice() {
