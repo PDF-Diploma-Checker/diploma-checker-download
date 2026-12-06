@@ -64,6 +64,22 @@ const TEXT = {
     loading: "Wczytywanie…",
     no_prev_versions: "Brak poprzednich wersji.",
     action_label: (action, name, os) => `${action}: ${name}, ${os}`,
+    cli_title: "Wersja terminalowa (CLI)",
+    cli_lead: "Ta sama analiza bez okna: sprawdzasz pracę poleceniem w terminalu albo w sesji z podpowiedziami poleceń. Wynik to PDF z uwagami i raport. Do pobrania jako archiwum, bez instalatora.",
+    cli_base_name: "Podstawowa",
+    cli_base_desc: "Tylko tryb szybki, bez modeli AI.",
+    cli_cpu_name: "CPU",
+    cli_cpu_desc: "Tryb szybki i dokładny z modelami AI na procesorze. Modele (ok. 14 GB) pobierzesz poleceniem /modele pobierz.",
+    cli_gpu_name: "Rozszerzona (GPU, CUDA)",
+    cli_gpu_desc: "Jak wersja CPU, a tryb dokładny liczy na karcie graficznej NVIDIA. Wymagania jak dla wersji GPU powyżej.",
+    cli_download: "Pobierz",
+    cli_part: (n) => `Część ${n}`,
+    cli_meta: (tag) => `Wersja terminalowa z wydania ${tag}.`,
+    cli_windows_soon: "Wersja terminalowa na Windows będzie dostępna wkrótce.",
+    cli_1: "Rozpakuj archiwum w wybranym folderze: <code>tar -xzf DiplomaChecker-linux-cli-cpu.tar.gz</code>",
+    cli_2: "Uruchom program bez argumentów, aby rozpocząć sesję: <code>./DiplomaChecker-cli/DiplomaChecker-cli</code> Wpisz albo przeciągnij ścieżkę do pliku PDF. <strong>/pomoc</strong> wyświetla listę poleceń.",
+    cli_3: "Albo sprawdź jedną pracę i zakończ: <code>./DiplomaChecker-cli/DiplomaChecker-cli praca.pdf</code> PDF z uwagami zostanie zapisany obok pracy. Wszystkie opcje: <strong>--help</strong>",
+    cli_parts_note: "Plik większy niż 2 GB jest podzielony na części. Pobierz wszystkie i połącz je przed rozpakowaniem: <code>cat DiplomaChecker-linux-cli-gpu.tar.gz.* &gt; DiplomaChecker-linux-cli-gpu.tar.gz</code>",
   },
   en: {
     title: "Download DiplomaChecker",
@@ -117,6 +133,22 @@ const TEXT = {
     loading: "Loading…",
     no_prev_versions: "No previous versions.",
     action_label: (action, name, os) => `${action}: ${name}, ${os}`,
+    cli_title: "Terminal version (CLI)",
+    cli_lead: "The same analysis without a window: check a thesis with one command in a terminal, or in a session with command suggestions. The result is an annotated PDF and a report. A plain archive, no installer.",
+    cli_base_name: "Basic",
+    cli_base_desc: "Fast mode only, no AI models.",
+    cli_cpu_name: "CPU",
+    cli_cpu_desc: "Fast and detailed mode with AI models on the processor. Download the models (about 14 GB) with /models download.",
+    cli_gpu_name: "Extended (GPU, CUDA)",
+    cli_gpu_desc: "Like the CPU build, with detailed mode on an NVIDIA graphics card. Requirements as for the GPU build above.",
+    cli_download: "Download",
+    cli_part: (n) => `Part ${n}`,
+    cli_meta: (tag) => `Terminal version from release ${tag}.`,
+    cli_windows_soon: "The terminal version for Windows is coming soon.",
+    cli_1: "Unpack the archive in a folder of your choice: <code>tar -xzf DiplomaChecker-linux-cli-cpu.tar.gz</code>",
+    cli_2: "Run it without arguments to start a session: <code>./DiplomaChecker-cli/DiplomaChecker-cli</code> Type or drop the path of a PDF file. <strong>/help</strong> lists the commands.",
+    cli_3: "Or check one thesis and exit: <code>./DiplomaChecker-cli/DiplomaChecker-cli thesis.pdf</code> The annotated PDF is saved next to the thesis. All options: <strong>--help</strong>",
+    cli_parts_note: "A file bigger than 2 GB is split into parts. Download all of them and join them before unpacking: <code>cat DiplomaChecker-linux-cli-gpu.tar.gz.* &gt; DiplomaChecker-linux-cli-gpu.tar.gz</code>",
   },
 };
 
@@ -260,6 +292,77 @@ function renderInstaller() {
   }
 }
 
+/* The terminal version: DiplomaChecker-<os>-<variant>.tar.gz (.zip on Windows), or the same name with .001, .002, ...
+   when it is bigger than GitHub's 2 GiB per file. Releases that only update the code of the window version do not
+   carry it, so the newest release that has the file is used. */
+const CLI_VARIANTS = ["cli", "cli-cpu", "cli-gpu"];
+
+function findCli(variant) {
+  const name = `DiplomaChecker-${state.os}-${variant}.${state.os === "windows" ? "zip" : "tar.gz"}`;
+  const partName = new RegExp("^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.(\\d{3})$");
+  for (const release of state.releases) {
+    if (release.prerelease) continue;
+    const whole = release.assets.find((a) => a.name === name);
+    if (whole) return { release, files: [whole], size: whole.size };
+    const parts = release.assets
+      .map((a) => ({ asset: a, match: partName.exec(a.name) }))
+      .filter((p) => p.match)
+      .sort((x, y) => Number(x.match[1]) - Number(y.match[1]))
+      .map((p) => p.asset);
+    if (parts.length) return { release, files: parts, size: parts.reduce((sum, a) => sum + (a.size || 0), 0) };
+  }
+  return null;
+}
+
+function cliButton(href, label, ariaLabel) {
+  const link = document.createElement("a");
+  link.className = "btn btn-secondary";
+  setAction(link, { href, label, ariaLabel });
+  return link;
+}
+
+function renderCli() {
+  const tags = new Set();
+  for (const row of $$("[data-cli]")) {
+    const variant = row.dataset.cli;
+    const name = tr(variant === "cli" ? "cli_base_name" : variant.replace("-", "_") + "_name");
+    const full = (action) => TEXT[state.lang].action_label(action, `${tr("cli_title")}: ${name}`, OS_NAMES[state.os]);
+    const size = $("[data-size]", row);
+    const actions = $("[data-actions]", row);
+    actions.textContent = "";
+    size.textContent = "";
+
+    if (state.failed) {
+      actions.appendChild(cliButton(`https://github.com/${REPO}/releases`, tr("open_releases"), full(tr("open_releases"))));
+      continue;
+    }
+    const found = state.loaded ? findCli(variant) : null;
+    if (!found) {
+      const label = !state.loaded ? tr("cli_download") : tr("soon");
+      actions.appendChild(cliButton(null, label, state.loaded ? full(label) : tr("loading")));
+      continue;
+    }
+    tags.add(found.release.tag);
+    size.textContent = formatSize(found.size);
+    if (found.files.length === 1) {
+      actions.appendChild(cliButton(found.files[0].url, tr("cli_download"), full(tr("cli_download"))));
+    } else {
+      found.files.forEach((file, index) => {
+        const label = TEXT[state.lang].cli_part(index + 1);
+        actions.appendChild(cliButton(file.url, label, full(label)));
+      });
+    }
+  }
+
+  // the steps are for Linux (tar, ./); Windows gets its own once there is a Windows build
+  $("#cli-steps").hidden = state.os !== "linux";
+  $("#cli-parts-note").hidden = state.os !== "linux";
+
+  const meta = $("#cli-meta");
+  if (state.os === "windows" && state.loaded && !tags.size) meta.textContent = tr("cli_windows_soon");
+  else meta.textContent = tags.size ? [...tags].map((tag) => TEXT[state.lang].cli_meta(tag)).join(" ") : "";
+}
+
 function renderNotice() {
   const notice = $("#notice");
   let message = "";
@@ -342,6 +445,7 @@ function renderOs() {
 function render() {
   renderOs();
   renderInstaller();
+  renderCli();
   renderNotice();
   renderMeta();
   renderPreviousVersions();

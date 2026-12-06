@@ -167,6 +167,13 @@ code { padding: 2px 6px; font: 400 13.5px/1.4 ui-monospace, "SF Mono", "Cascadia
 .footer-legal { margin: 12px 0 0; color: var(--text-3); font-size: 13px; }
 .site-footer a:hover { color: var(--text); }
 
+/* terminal version (CLI) */
+.cli { padding-top: 24px; }
+.cli-lead { margin-bottom: 14px; }
+.cli-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cli-actions .btn { min-width: 0; }
+.cli-steps { margin-top: 20px; }
+
 /* narrow screens */
 @media (max-width: 640px) {
   :root { --gutter: 16px; }
@@ -179,6 +186,8 @@ code { padding: 2px 6px; font: 400 13.5px/1.4 ui-monospace, "SF Mono", "Cascadia
   .info { grid-column: 1 / -1; }
   .size { grid-column: 1; text-align: left; min-width: 0; }
   .btn { grid-column: 2; }
+  .cli-actions { grid-column: 2; }
+  .cli-actions .btn { grid-column: auto; }
   .versions-summary { padding: 16px; }
   .versions .row { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; }
   .field { grid-template-columns: 1fr; padding: 14px 16px; }
