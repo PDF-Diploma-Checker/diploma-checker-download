@@ -114,12 +114,18 @@
         </li>
       </ul>
       <p class="meta" id="cli-meta"></p>
-      <ol class="steps cli-steps" id="cli-steps">
+      <ol class="steps cli-steps" data-cli-os="linux">
         <li data-i18n-html="cli_1"></li>
         <li data-i18n-html="cli_2"></li>
         <li data-i18n-html="cli_3"></li>
       </ol>
-      <p class="note" id="cli-parts-note" data-i18n-html="cli_parts_note"></p>
+      <p class="note" data-cli-os="linux" data-i18n-html="cli_parts_note"></p>
+      <ol class="steps cli-steps" data-cli-os="windows" hidden>
+        <li data-i18n-html="cli_win_1"></li>
+        <li data-i18n-html="cli_win_2"></li>
+        <li data-i18n-html="cli_win_3"></li>
+      </ol>
+      <p class="note" data-cli-os="windows" data-i18n-html="cli_win_parts_note" hidden></p>
     </section>
 
     <noscript><p class="notice">Do wyświetlenia aktualnej listy wersji potrzebny jest JavaScript. Wszystkie wydania są na stronie <a href="https://github.com/PDF-Diploma-Checker/diploma-checker-download/releases">GitHub Releases</a>.</p></noscript>
