@@ -53,6 +53,26 @@ const TEXT = {
     installer_action: "Pobierz instalator",
     installer_hint_windows: "Windows może ostrzec, że plik nie ma certyfikatu wydawcy. Wybierz wtedy <strong>Więcej informacji</strong>, a potem <strong>Uruchom mimo to</strong>.",
     installer_hint_linux: "Po pobraniu pozwól na uruchomienie pliku: <code>chmod +x DiplomaChecker-Installer-linux</code>",
+    cli_hint: "Potrzebujesz programu bez okna, na serwer albo do skryptów? Jest też <a href=\"#cli\">wersja terminalowa</a>.",
+    download: "Pobierz",
+    cli_title: "Wersja terminalowa (CLI)",
+    cli_lead: "Ta sama analiza bez okna: do terminala, serwera, skryptów albo komputera bez środowiska graficznego. Nie potrzebuje instalatora: rozpakuj archiwum i uruchom program. Wymaga Javy (JRE 17 lub nowszej) dla LanguageTool.",
+    cli_name_cli: "Podstawowa",
+    cli_desc_cli: "Tryb szybki: analiza oparta na regułach, bez modeli AI. Najmniejsze pobranie.",
+    cli_name_cli_cpu: "CPU",
+    cli_desc_cli_cpu: "Dodaje tryb dokładny z modelami AI liczonymi na procesorze. Modele (ok. 14 GB) pobierzesz poleceniem z opcją --download-models.",
+    cli_name_cli_gpu: "GPU (CUDA)",
+    cli_desc_cli_gpu: "Tryb dokładny przyspieszany na karcie NVIDIA (CUDA 12.8, sterownik od wersji 570). Modele pobierzesz tak samo jak w wersji CPU.",
+    cli_from: (tag) => `Z wydania ${tag}.`,
+    cli_parts: (n) => `Archiwum jest większe niż 2 GB, więc leży w ${n} częściach. Pobierz wszystkie i połącz je:`,
+    cli_sum: "suma kontrolna SHA-256",
+    cli_check: "Sprawdzenie sumy:",
+    cli_pending: "W przygotowaniu: pliki pojawią się tu po zakończeniu budowania wydania.",
+    cli_lin_1: "Rozpakuj archiwum (przy GPU najpierw połącz części, jak wyżej): <code>tar xzf DiplomaChecker-linux-cli.tar.gz</code>",
+    cli_lin_2: "Uruchom program (bez nazwy pliku otwiera sesję w terminalu): <code>./DiplomaChecker-cli/DiplomaChecker-cli praca.pdf</code>",
+    cli_win_1: "Rozpakuj archiwum. W Eksploratorze wybierz <strong>Wyodrębnij wszystko</strong>; przy GPU najpierw połącz części, jak wyżej.",
+    cli_win_2: "W PowerShellu uruchom program (bez nazwy pliku otwiera sesję w terminalu): <code>.\\DiplomaChecker-cli\\DiplomaChecker-cli.exe praca.pdf</code>",
+    cli_options: "PDF z uwagami zapisuje obok sprawdzanej pracy. Przydatne opcje: <code>-m szczegolowy</code> (tryb dokładny), <code>-l en</code> (praca po angielsku), <code>-o folder</code>, <code>--download-models</code>, <code>--accept-terms</code> (przy pierwszym uruchomieniu bez terminala), <code>--help</code>. Na Linuksie <code>--uninstall</code> usuwa program razem z pobranymi modelami.",
     unavailable: "Niedostępny",
     open_releases: "Otwórz wydania",
     release_meta: (tag, date) => `Najnowsza wersja: ${tag}, wydana ${date}.`,
@@ -106,6 +126,26 @@ const TEXT = {
     installer_action: "Download the installer",
     installer_hint_windows: "Windows may warn that the file has no publisher certificate. If so, choose <strong>More info</strong>, then <strong>Run anyway</strong>.",
     installer_hint_linux: "After downloading, allow the file to run: <code>chmod +x DiplomaChecker-Installer-linux</code>",
+    cli_hint: "Need a program without a window, for a server or for scripts? There is also a <a href=\"#cli\">terminal version</a>.",
+    download: "Download",
+    cli_title: "Terminal version (CLI)",
+    cli_lead: "The same analysis without a window: for a terminal, a server, scripts or a computer without a desktop. It needs no installer: unpack the archive and run the program. It needs Java (JRE 17 or newer) for LanguageTool.",
+    cli_name_cli: "Basic",
+    cli_desc_cli: "Fast mode: rule-based analysis, no AI models. The smallest download.",
+    cli_name_cli_cpu: "CPU",
+    cli_desc_cli_cpu: "Adds detailed mode with AI models running on the processor. Download the models (about 14 GB) with the --download-models option.",
+    cli_name_cli_gpu: "GPU (CUDA)",
+    cli_desc_cli_gpu: "Detailed mode accelerated on an NVIDIA card (CUDA 12.8, driver 570 or newer). Download the models the same way as in the CPU build.",
+    cli_from: (tag) => `From release ${tag}.`,
+    cli_parts: (n) => `The archive is larger than 2 GB, so it comes in ${n} parts. Download all of them and join them:`,
+    cli_sum: "SHA-256 checksum",
+    cli_check: "Checking the checksum:",
+    cli_pending: "In preparation: the files appear here once the release has been built.",
+    cli_lin_1: "Unpack the archive (for GPU, join the parts first, as above): <code>tar xzf DiplomaChecker-linux-cli.tar.gz</code>",
+    cli_lin_2: "Run the program (without a file name it opens a session in the terminal): <code>./DiplomaChecker-cli/DiplomaChecker-cli thesis.pdf</code>",
+    cli_win_1: "Unpack the archive. In File Explorer choose <strong>Extract All</strong>; for GPU, join the parts first, as above.",
+    cli_win_2: "In PowerShell run the program (without a file name it opens a session in the terminal): <code>.\\DiplomaChecker-cli\\DiplomaChecker-cli.exe thesis.pdf</code>",
+    cli_options: "The annotated PDF is written next to the checked thesis. Useful options: <code>-m szczegolowy</code> (detailed mode), <code>-l en</code> (thesis in English), <code>-o folder</code>, <code>--download-models</code>, <code>--accept-terms</code> (first run without a terminal), <code>--help</code>. On Linux <code>--uninstall</code> removes the program together with the downloaded models.",
     unavailable: "Unavailable",
     open_releases: "Open releases",
     release_meta: (tag, date) => `Latest version: ${tag}, released ${date}.`,
@@ -260,6 +300,119 @@ function renderInstaller() {
   }
 }
 
+/* ---- terminal version: files of the newest release that has them */
+const CLI_VARIANTS = ["cli", "cli-cpu", "cli-gpu"];
+
+function findCli(variant) {
+  const archive = `DiplomaChecker-${state.os}-${variant}.${state.os === "windows" ? "zip" : "tar.gz"}`;
+  for (const release of state.releases) {
+    if (release.prerelease) continue;
+    const files = release.assets
+      .filter((a) => a.name === archive || (a.name.startsWith(archive + ".") && !a.name.endsWith(".sha256")))
+      .sort((a, b) => (a.name < b.name ? -1 : 1));
+    if (!files.length) continue;
+    const sum = release.assets.find((a) => a.name === archive + ".sha256") || null;
+    const split = files.length > 1 || files[0].name !== archive;
+    if (split && !sum) return { pending: true };     // the checksum is uploaded last: the parts are not all there yet
+    return { release, archive, files, sum, split };
+  }
+  return null;
+}
+
+function codeLine(text) {
+  const code = document.createElement("code");
+  code.textContent = text;
+  const wrap = document.createElement("p");
+  wrap.className = "cmd";
+  wrap.appendChild(code);
+  return wrap;
+}
+
+function joinCommands(found) {
+  const base = found.archive;
+  if (state.os === "windows") {
+    return [`copy /b ${base}.0* ${base}`, `certutil -hashfile ${base} SHA256`];
+  }
+  return [`cat ${base}.0* > ${base}`, `sha256sum -c ${base}.sha256`];
+}
+
+function renderCli() {
+  const list = $("#cli-list");
+  list.textContent = "";
+  if (state.failed) { $("#cli").hidden = true; return; }
+  $("#cli").hidden = false;
+  for (const variant of CLI_VARIANTS) {
+    const key = variant.replace("-", "_");
+    const found = findCli(variant);
+    const row = document.createElement("li");
+    row.className = "row" + (found && found.split ? " cli-split" : "");
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const name = document.createElement("p");
+    name.className = "name";
+    name.textContent = tr("cli_name_" + key);
+    const desc = document.createElement("p");
+    desc.className = "desc";
+    desc.textContent = tr("cli_desc_" + key);
+    info.append(name, desc);
+
+    const size = document.createElement("span");
+    size.className = "size";
+    row.append(info, size);
+
+    if (!state.loaded || !found || found.pending) {
+      const state_ = document.createElement("p");
+      state_.className = "spec";
+      state_.textContent = !state.loaded ? tr("loading") : (found ? tr("cli_pending") : tr("unavailable"));
+      info.appendChild(state_);
+    } else {
+      size.textContent = formatSize(found.files.reduce((sum, f) => sum + f.size, 0));
+      const spec = document.createElement("p");
+      spec.className = "spec";
+      spec.textContent = tr("cli_from")(found.release.tag) + " ";
+      if (found.sum) {
+        const sum = document.createElement("a");
+        sum.href = found.sum.url;
+        sum.rel = "noopener";
+        sum.textContent = tr("cli_sum");
+        spec.appendChild(sum);
+      }
+      info.appendChild(spec);
+
+      if (!found.split) {
+        const link = document.createElement("a");
+        link.className = "btn btn-primary";
+        setAction(link, {
+          href: found.files[0].url,
+          label: tr("download"),
+          ariaLabel: `${tr("download")}: CLI ${tr("cli_name_" + key)}, ${OS_NAMES[state.os]}`,
+        });
+        row.appendChild(link);
+      } else {
+        const parts = document.createElement("div");
+        parts.className = "parts";
+        const intro = document.createElement("p");
+        intro.textContent = tr("cli_parts")(found.files.length);
+        const links = document.createElement("p");
+        links.className = "part-links";
+        for (const file of found.files) {
+          const link = document.createElement("a");
+          link.href = file.url;
+          link.rel = "noopener";
+          link.textContent = file.name.slice(found.archive.length + 1);   // 001, 002, ...
+          link.title = `${file.name}, ${formatSize(file.size)}`;
+          links.appendChild(link);
+        }
+        parts.append(intro, links);
+        for (const line of joinCommands(found)) parts.appendChild(codeLine(line));
+        info.appendChild(parts);
+      }
+    }
+    list.appendChild(row);
+  }
+}
+
 function renderNotice() {
   const notice = $("#notice");
   let message = "";
@@ -342,6 +495,7 @@ function renderOs() {
 function render() {
   renderOs();
   renderInstaller();
+  renderCli();
   renderNotice();
   renderMeta();
   renderPreviousVersions();

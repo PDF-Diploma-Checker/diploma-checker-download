@@ -116,6 +116,16 @@ code { padding: 2px 6px; font: 400 13.5px/1.4 ui-monospace, "SF Mono", "Cascadia
 .steps code { display: block; width: fit-content; max-width: 100%; margin-top: 8px; padding: 8px 12px; overflow-x: auto; white-space: nowrap; }
 .note { margin-top: 20px; max-width: 64ch; font-size: 14px; color: var(--text-2); }
 
+/* terminal version */
+.cli { padding-top: 64px; }
+.cli .note { margin-top: 12px; margin-bottom: 16px; }
+.cli .steps { margin-bottom: 4px; }
+.cli-split { grid-template-columns: 1fr auto; }
+.parts { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+.part-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cmd { margin-top: 8px; }
+.cmd code { display: block; width: fit-content; max-width: 100%; padding: 8px 12px; overflow-x: auto; white-space: nowrap; }
+
 /* screenshot */
 .shot { margin-top: 64px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .shot img { display: block; width: 100%; height: auto; }
