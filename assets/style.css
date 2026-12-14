@@ -146,6 +146,12 @@ code { padding: 2px 6px; font: 400 13.5px/1.4 ui-monospace, "SF Mono", "Cascadia
 .cli-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .cli-actions .btn { min-width: 0; }
 .cli-steps { margin-top: 20px; }
+.oneline { margin-top: 28px; }
+.subtitle { margin-top: 28px; font-size: 16px; font-weight: 600; }
+.oneline .subtitle { margin-top: 0; }
+.oneline .desc { margin-top: 6px; }
+.cmd-label { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--text-3); }
+.cmd { display: block; width: fit-content; max-width: 100%; margin-top: 6px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* narrow screens */
 @media (max-width: 640px) {
