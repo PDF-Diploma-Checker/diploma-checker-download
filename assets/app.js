@@ -65,7 +65,7 @@ const TEXT = {
     loading: "Wczytywanie…",
     action_label: (action, name, os) => `${action}: ${name}, ${os}`,
     cli_title: "Wersja terminalowa (CLI)",
-    cli_lead: "Ta sama analiza bez okna: sprawdzasz pracę poleceniem w terminalu albo w sesji z podpowiedziami poleceń. Wynik to PDF z uwagami i raport. Do pobrania jako archiwum, bez instalatora.",
+    cli_lead: "Ta sama analiza bez okna: sprawdzasz pracę poleceniem w terminalu albo w sesji z podpowiedziami poleceń. Wynik to PDF z uwagami i raport.",
     cli_base_name: "Podstawowa",
     cli_base_desc: "Tylko tryb szybki, bez modeli AI.",
     cli_cpu_name: "CPU",
@@ -145,7 +145,7 @@ const TEXT = {
     loading: "Loading…",
     action_label: (action, name, os) => `${action}: ${name}, ${os}`,
     cli_title: "Terminal version (CLI)",
-    cli_lead: "The same analysis without a window: check a thesis with one command in a terminal, or in a session with command suggestions. The result is an annotated PDF and a report. A plain archive, no installer.",
+    cli_lead: "The same analysis without a window: check a thesis with one command in a terminal, or in a session with command suggestions. The result is an annotated PDF and a report.",
     cli_base_name: "Basic",
     cli_base_desc: "Fast mode only, no AI models.",
     cli_cpu_name: "CPU",
@@ -201,11 +201,6 @@ function detectLang() {
   const saved = readPref("dc-lang");
   if (saved === "pl" || saved === "en") return saved;
   return (navigator.language || "").toLowerCase().startsWith("pl") ? "pl" : "en";
-}
-function detectMode() {
-  if (location.hash === "#cli") return "cli";
-  const saved = readPref("dc-mode");
-  return saved === "cli" ? "cli" : "installer";
 }
 function detectOS() {
   const saved = readPref("dc-os");
@@ -351,42 +346,7 @@ function cliButton(href, label, ariaLabel) {
 }
 
 function renderCli() {
-  const tags = new Set();
-  for (const row of $$("[data-cli]")) {
-    const variant = row.dataset.cli;
-    const name = tr(variant === "cli" ? "cli_base_name" : variant.replace("-", "_") + "_name");
-    const full = (action) => TEXT[state.lang].action_label(action, `${tr("cli_title")}: ${name}`, OS_NAMES[state.os]);
-    const size = $("[data-size]", row);
-    const actions = $("[data-actions]", row);
-    actions.textContent = "";
-    size.textContent = "";
-
-    if (state.failed) {
-      actions.appendChild(cliButton(`https://github.com/${REPO}/releases`, tr("open_releases"), full(tr("open_releases"))));
-      continue;
-    }
-    const found = state.loaded ? findCli(variant) : null;
-    if (!found) {
-      const label = !state.loaded ? tr("cli_download") : tr("soon");
-      actions.appendChild(cliButton(null, label, state.loaded ? full(label) : tr("loading")));
-      continue;
-    }
-    tags.add(found.release.tag);
-    size.textContent = formatSize(found.size);
-    if (found.files.length === 1) {
-      actions.appendChild(cliButton(found.files[0].url, tr("cli_download"), full(tr("cli_download"))));
-    } else {
-      found.files.forEach((file, index) => {
-        const label = TEXT[state.lang].cli_part(index + 1);
-        actions.appendChild(cliButton(file.url, label, full(label)));
-      });
-    }
-  }
-
   for (const el of $$("[data-cli-os]")) el.hidden = el.dataset.cliOs !== state.os;
-
-  const meta = $("#cli-meta");
-  meta.textContent = tags.size ? [...tags].map((tag) => TEXT[state.lang].cli_meta(tag)).join(" ") : "";
 }
 
 function renderNotice() {
@@ -412,18 +372,12 @@ function renderMeta() {
   meta.appendChild(notes);
 }
 
-function renderMode() {
-  for (const input of $$("#mode input")) input.checked = input.value === state.mode;
-  for (const el of $$("[data-mode]")) el.hidden = el.dataset.mode !== state.mode;
-}
-
 function renderOs() {
   for (const input of $$('#os input')) input.checked = input.value === state.os;
   for (const steps of $$("[data-os-steps]")) steps.hidden = steps.dataset.osSteps !== state.os;
 }
 
 function render() {
-  renderMode();
   renderOs();
   renderInstaller();
   renderCli();
@@ -450,7 +404,6 @@ function applyLang() {
 function init() {
   state.lang = detectLang();
   state.os = detectOS();
-  state.mode = detectMode();
 
   $("#link-repo").href = `https://github.com/${SOURCE_REPO}`;
   $("#link-issues").href = `https://github.com/${SOURCE_REPO}/issues`;
@@ -459,12 +412,6 @@ function init() {
     state.lang = event.target.value;
     savePref("dc-lang", state.lang);
     applyLang();
-  });
-  $("#mode").addEventListener("change", (event) => {
-    state.mode = event.target.value;
-    savePref("dc-mode", state.mode);
-    history.replaceState(null, "", state.mode === "cli" ? "#cli" : location.pathname + location.search);
-    render();
   });
   $("#os").addEventListener("change", (event) => {
     state.os = event.target.value;
