@@ -118,6 +118,31 @@
         </li>
       </ul>
       <p class="meta" id="cli-meta"></p>
+
+      <div class="oneline">
+        <h3 class="subtitle" data-i18n="cli_one_title"></h3>
+        <p class="desc" data-i18n="cli_one_lead"></p>
+        <div data-cli-os="linux">
+          <p class="cmd-label" data-i18n="cli_one_gpu"></p>
+          <code class="cmd">curl -fsSL https://pdf-diploma-checker.github.io/diploma-checker-download/install-cli.sh | bash -s -- cli-gpu</code>
+          <p class="cmd-label" data-i18n="cli_one_cpu"></p>
+          <code class="cmd">curl -fsSL https://pdf-diploma-checker.github.io/diploma-checker-download/install-cli.sh | bash -s -- cli-cpu</code>
+          <p class="cmd-label" data-i18n="cli_one_base"></p>
+          <code class="cmd">curl -fsSL https://pdf-diploma-checker.github.io/diploma-checker-download/install-cli.sh | bash -s -- cli</code>
+          <p class="note" data-i18n-html="cli_one_linux_note"></p>
+        </div>
+        <div data-cli-os="windows" hidden>
+          <p class="cmd-label" data-i18n="cli_one_gpu"></p>
+          <code class="cmd">&amp; ([scriptblock]::Create((irm https://pdf-diploma-checker.github.io/diploma-checker-download/install-cli.ps1))) -Variant cli-gpu</code>
+          <p class="cmd-label" data-i18n="cli_one_cpu"></p>
+          <code class="cmd">&amp; ([scriptblock]::Create((irm https://pdf-diploma-checker.github.io/diploma-checker-download/install-cli.ps1))) -Variant cli-cpu</code>
+          <p class="cmd-label" data-i18n="cli_one_base"></p>
+          <code class="cmd">&amp; ([scriptblock]::Create((irm https://pdf-diploma-checker.github.io/diploma-checker-download/install-cli.ps1))) -Variant cli</code>
+          <p class="note" data-i18n-html="cli_one_windows_note"></p>
+        </div>
+      </div>
+
+      <h3 class="subtitle" data-i18n="cli_manual_title"></h3>
       <ol class="steps cli-steps" data-cli-os="linux">
         <li data-i18n-html="cli_1"></li>
         <li data-i18n-html="cli_2"></li>
