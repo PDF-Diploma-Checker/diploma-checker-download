@@ -133,33 +133,6 @@ code { padding: 2px 6px; font: 400 13.5px/1.4 ui-monospace, "SF Mono", "Cascadia
 .field code { font-size: 13px; overflow-wrap: anywhere; }
 .sample { display: block; margin-top: 2px; font-size: 13px; color: var(--text-2); }
 
-/* previous versions (collapsible dropdown) */
-.versions { padding-top: 64px; }
-.versions-dropdown { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.versions-summary {
-  display: flex; align-items: center; gap: 10px; padding: 18px 24px;
-  list-style: none; cursor: pointer; user-select: none;
-  transition: background-color .15s;
-}
-.versions-summary::-webkit-details-marker { display: none; }
-.versions-summary:hover { background: #F9FAFB; }
-.versions-summary::after {
-  content: ""; margin-left: auto; width: 18px; height: 18px; flex-shrink: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / 18px 18px;
-  transition: transform .15s;
-}
-.versions-dropdown[open] .versions-summary::after { transform: rotate(180deg); }
-.versions-heading { font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--text); }
-.versions-count { padding: 2px 8px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-3); background: var(--neutral); border: 1px solid var(--border); border-radius: 999px; }
-.versions-dropdown .list { margin-top: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
-.versions .row { grid-template-columns: 1fr auto; padding: 14px 24px; }
-.v-tag { font-size: 15px; font-weight: 600; }
-.v-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.v-date { font-size: 14px; font-weight: 400; color: var(--text-2); }
-.v-flag { padding: 2px 8px; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--text-3); background: var(--neutral); border: 1px solid var(--border); border-radius: 6px; }
-.v-links { display: flex; gap: 20px; font-size: 14px; font-weight: 500; }
-.v-empty { padding: 18px 24px; font-size: 14px; color: var(--text-2); }
-
 /* footer */
 .site-footer { margin-top: 64px; padding-bottom: 40px; font-size: 14px; }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 24px; border-top: 1px solid var(--border); }
@@ -188,10 +161,8 @@ code { padding: 2px 6px; font: 400 13.5px/1.4 ui-monospace, "SF Mono", "Cascadia
   .btn { grid-column: 2; }
   .cli-actions { grid-column: 2; }
   .cli-actions .btn { grid-column: auto; }
-  .versions-summary { padding: 16px; }
-  .versions .row { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; }
   .field { grid-template-columns: 1fr; padding: 14px 16px; }
-  .install, .versions { padding-top: 48px; }
+  .install { padding-top: 48px; }
   .shot { margin-top: 48px; }
 }
 
