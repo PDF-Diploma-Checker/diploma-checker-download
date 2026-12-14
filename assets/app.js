@@ -300,23 +300,21 @@ function renderInstaller() {
   }
 }
 
-/* ---- terminal version: files of the newest release that has them */
+/* ---- terminal version: only the files of the current release; while they are being built the row says so */
 const CLI_VARIANTS = ["cli", "cli-cpu", "cli-gpu"];
 
 function findCli(variant) {
+  const release = latestRelease();
+  if (!release) return null;
   const archive = `DiplomaChecker-${state.os}-${variant}.${state.os === "windows" ? "zip" : "tar.gz"}`;
-  for (const release of state.releases) {
-    if (release.prerelease) continue;
-    const files = release.assets
-      .filter((a) => a.name === archive || (a.name.startsWith(archive + ".") && !a.name.endsWith(".sha256")))
-      .sort((a, b) => (a.name < b.name ? -1 : 1));
-    if (!files.length) continue;
-    const sum = release.assets.find((a) => a.name === archive + ".sha256") || null;
-    const split = files.length > 1 || files[0].name !== archive;
-    if (split && !sum) return { pending: true };     // the checksum is uploaded last: the parts are not all there yet
-    return { release, archive, files, sum, split };
-  }
-  return null;
+  const files = release.assets
+    .filter((a) => a.name === archive || (a.name.startsWith(archive + ".") && !a.name.endsWith(".sha256")))
+    .sort((a, b) => (a.name < b.name ? -1 : 1));
+  if (!files.length) return { pending: true };       // the files are added when the build of the release ends
+  const sum = release.assets.find((a) => a.name === archive + ".sha256") || null;
+  const split = files.length > 1 || files[0].name !== archive;
+  if (split && !sum) return { pending: true };       // the checksum is uploaded last: the parts are not all there yet
+  return { release, archive, files, sum, split };
 }
 
 function codeLine(text) {
