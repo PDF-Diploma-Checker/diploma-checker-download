@@ -22,6 +22,9 @@ const TEXT = {
     fact_private: "<strong>Twoja praca zostaje u Ciebie.</strong> Plik PDF ani jego treść nie są nigdzie wysyłane. Z internetem aplikacja łączy się tylko po to, by sprawdzić aktualizacje, pobrać wspólny słownik i, za Twoją zgodą, modele AI.",
     fact_report: "<strong>Zgłoszenie błędu tylko za zgodą.</strong> Gdy coś pójdzie nie tak, możesz wysłać nam logi, a jeśli zechcesz, także sprawdzaną pracę. Nic nie zostanie wysłane, dopóki tego nie zaznaczysz i nie zatwierdzisz.",
     os_label: "System operacyjny",
+    mode_label: "Sposób pobrania",
+    mode_installer: "Instalator",
+    mode_cli: "Terminal (CLI)",
     variants_title: "Warianty dostępne w instalatorze",
     base_name: "Podstawowa",
     base_desc: "Tryb szybki: analiza formalna i językowa oparta na regułach, bez modeli AI.",
@@ -43,7 +46,6 @@ const TEXT = {
     req_hint: "Do dokumentu możesz dołączyć plik wymagań formalnych (JSON). Przykładowe pliki i opis pól: <a href=\"wymagania.html\">wymagania formalne</a>.",
     req_footer: "Wymagania formalne",
     shot_alt: "Okno startowe DiplomaChecker z listą dokumentów",
-    prev_title: "Poprzednie wersje",
     repo: "Kod źródłowy",
     issues: "Zgłoś problem",
     license: "Licencja (AGPL-3.0)",
@@ -57,12 +59,10 @@ const TEXT = {
     open_releases: "Otwórz wydania",
     release_meta: (tag, date) => `Najnowsza wersja: ${tag}, wydana ${date}.`,
     notes: "Notatki wydania",
-    flag_pre: "wersja testowa",
     err_load: "Nie udało się pobrać listy wersji. Wszystkie wydania znajdziesz na stronie GitHub.",
     err_empty: "Nie opublikowano jeszcze żadnej wersji.",
     mac_note: "Wersje dla macOS nie są jeszcze dostępne.",
     loading: "Wczytywanie…",
-    no_prev_versions: "Brak poprzednich wersji.",
     action_label: (action, name, os) => `${action}: ${name}, ${os}`,
     cli_title: "Wersja terminalowa (CLI)",
     cli_lead: "Ta sama analiza bez okna: sprawdzasz pracę poleceniem w terminalu albo w sesji z podpowiedziami poleceń. Wynik to PDF z uwagami i raport. Do pobrania jako archiwum, bez instalatora.",
@@ -94,6 +94,9 @@ const TEXT = {
     fact_private: "<strong>Your thesis stays with you.</strong> The PDF and its text are never sent anywhere. The app goes online only to check for updates, fetch the shared dictionary and, with your permission, download the AI models.",
     fact_report: "<strong>Bug reports only with your consent.</strong> If something goes wrong, you can send us the logs and, if you choose, the thesis being checked. Nothing is sent until you tick the box and confirm.",
     os_label: "Operating system",
+    mode_label: "Download method",
+    mode_installer: "Installer",
+    mode_cli: "Terminal (CLI)",
     variants_title: "Builds available in the installer",
     base_name: "Basic",
     base_desc: "Fast mode: rule-based formatting and language analysis, no AI models.",
@@ -115,7 +118,6 @@ const TEXT = {
     req_hint: "You can attach a file with formatting requirements (JSON) to a document. Example files and a description of the fields: <a href=\"wymagania.html\">formatting requirements</a>.",
     req_footer: "Formatting requirements",
     shot_alt: "The DiplomaChecker start window with a list of documents",
-    prev_title: "Previous versions",
     repo: "Source code",
     issues: "Report a problem",
     license: "License (AGPL-3.0)",
@@ -129,12 +131,10 @@ const TEXT = {
     open_releases: "Open releases",
     release_meta: (tag, date) => `Latest version: ${tag}, released ${date}.`,
     notes: "Release notes",
-    flag_pre: "pre-release",
     err_load: "Could not load the list of versions. You can find every release on GitHub.",
     err_empty: "No version has been published yet.",
     mac_note: "Versions for macOS are not available yet.",
     loading: "Loading…",
-    no_prev_versions: "No previous versions.",
     action_label: (action, name, os) => `${action}: ${name}, ${os}`,
     cli_title: "Terminal version (CLI)",
     cli_lead: "The same analysis without a window: check a thesis with one command in a terminal, or in a session with command suggestions. The result is an annotated PDF and a report. A plain archive, no installer.",
@@ -165,6 +165,7 @@ const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selec
 const state = {
   lang: "pl",
   os: "windows",
+  mode: "installer",   // "installer" (the window version) or "cli" (the terminal version)
   releases: [],       // newest first
   loaded: false,
   failed: false,
@@ -184,6 +185,11 @@ function detectLang() {
   const saved = readPref("dc-lang");
   if (saved === "pl" || saved === "en") return saved;
   return (navigator.language || "").toLowerCase().startsWith("pl") ? "pl" : "en";
+}
+function detectMode() {
+  if (location.hash === "#cli") return "cli";
+  const saved = readPref("dc-mode");
+  return saved === "cli" ? "cli" : "installer";
 }
 function detectOS() {
   const saved = readPref("dc-os");
@@ -304,19 +310,20 @@ function renderInstaller() {
 const CLI_VARIANTS = ["cli", "cli-cpu", "cli-gpu"];
 
 function findCli(variant) {
+  const release = latestRelease();           // only the current version is offered
+  if (!release) return null;
   const name = `DiplomaChecker-${state.os}-${variant}.${state.os === "windows" ? "zip" : "tar.gz"}`;
   const partName = new RegExp("^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.(\\d{3})$");
-  for (const release of state.releases) {
-    if (release.prerelease) continue;
-    const whole = release.assets.find((a) => a.name === name);
-    if (whole) return { release, files: [whole], size: whole.size };
-    const parts = release.assets
-      .map((a) => ({ asset: a, match: partName.exec(a.name) }))
-      .filter((p) => p.match)
-      .sort((x, y) => Number(x.match[1]) - Number(y.match[1]))
-      .map((p) => p.asset);
-    if (parts.length) return { release, files: parts, size: parts.reduce((sum, a) => sum + (a.size || 0), 0) };
-  }
+  const whole = release.assets.find((a) => a.name === name);
+  if (whole) return { release, files: [whole], size: whole.size };
+  const parts = release.assets
+    .map((a) => ({ asset: a, match: partName.exec(a.name) }))
+    .filter((p) => p.match)
+    .sort((x, y) => Number(x.match[1]) - Number(y.match[1]))
+    .map((p) => p.asset);
+  // the checksum is uploaded after the last part: without it the parts are not all there yet
+  const complete = release.assets.some((a) => a.name === name + ".sha256");
+  if (parts.length && complete) return { release, files: parts, size: parts.reduce((sum, a) => sum + (a.size || 0), 0) };
   return null;
 }
 
@@ -389,55 +396,9 @@ function renderMeta() {
   meta.appendChild(notes);
 }
 
-function renderPreviousVersions() {
-  const list = $("#all-versions");
-  const count = $("#versions-count");
-  list.textContent = "";
-  const latest = latestRelease();
-  const previous = latest ? state.releases.filter((r) => r.tag !== latest.tag) : [];
-
-  count.hidden = !previous.length;
-  count.textContent = previous.length ? String(previous.length) : "";
-
-  if (!previous.length) {
-    const empty = document.createElement("li");
-    empty.className = "v-empty";
-    empty.textContent = state.failed ? tr("err_load") : (state.loaded ? tr("no_prev_versions") : tr("loading"));
-    list.appendChild(empty);
-    return;
-  }
-
-  for (const release of previous) {
-    const row = document.createElement("li");
-    row.className = "row";
-
-    const title = document.createElement("div");
-    title.className = "v-title";
-    const tag = document.createElement("span");
-    tag.className = "v-tag";
-    tag.textContent = release.tag;
-    const date = document.createElement("span");
-    date.className = "v-date";
-    date.textContent = formatDate(release.date);
-    title.append(tag, date);
-    if (release.prerelease) {
-      const badge = document.createElement("span");
-      badge.className = "v-flag";
-      badge.textContent = tr("flag_pre");
-      title.appendChild(badge);
-    }
-
-    const links = document.createElement("div");
-    links.className = "v-links";
-    const notes = document.createElement("a");
-    notes.href = release.url;
-    notes.rel = "noopener";
-    notes.textContent = tr("notes");
-    links.append(notes);
-
-    row.append(title, links);
-    list.appendChild(row);
-  }
+function renderMode() {
+  for (const input of $$("#mode input")) input.checked = input.value === state.mode;
+  for (const el of $$("[data-mode]")) el.hidden = el.dataset.mode !== state.mode;
 }
 
 function renderOs() {
@@ -446,12 +407,12 @@ function renderOs() {
 }
 
 function render() {
+  renderMode();
   renderOs();
   renderInstaller();
   renderCli();
   renderNotice();
   renderMeta();
-  renderPreviousVersions();
 }
 
 function applyLang() {
@@ -473,6 +434,7 @@ function applyLang() {
 function init() {
   state.lang = detectLang();
   state.os = detectOS();
+  state.mode = detectMode();
 
   $("#link-repo").href = `https://github.com/${SOURCE_REPO}`;
   $("#link-issues").href = `https://github.com/${SOURCE_REPO}/issues`;
@@ -481,6 +443,12 @@ function init() {
     state.lang = event.target.value;
     savePref("dc-lang", state.lang);
     applyLang();
+  });
+  $("#mode").addEventListener("change", (event) => {
+    state.mode = event.target.value;
+    savePref("dc-mode", state.mode);
+    history.replaceState(null, "", state.mode === "cli" ? "#cli" : location.pathname + location.search);
+    render();
   });
   $("#os").addEventListener("change", (event) => {
     state.os = event.target.value;
