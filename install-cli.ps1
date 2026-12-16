@@ -45,12 +45,13 @@ New-Item -ItemType Directory -Path $work | Out-Null
 $stage = Join-Path $Dir (".$app.installing")
 
 try {
-    # one part after the other: the disk holds the archive and one part, not the archive twice
+    # one part after the other: the disk holds the archive and one part (because of zip on windows: an archive in one file is there twice for a
+    # moment). ".part" keeps the download apart from $zip, which is open: an archive in one file has the same name
     $zip = Join-Path $work $archive
     $out = [IO.File]::Create($zip)
     try {
         foreach ($source in $sources) {
-            $piece = Join-Path $work $source.name
+            $piece = Join-Path $work ($source.name + ".part")
             Write-Host "  $($source.name)"
             Invoke-WebRequest -Uri $source.browser_download_url -OutFile $piece -UseBasicParsing
             $in = [IO.File]::OpenRead($piece)
