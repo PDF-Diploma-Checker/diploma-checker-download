@@ -5,22 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wymagania formalne | DiplomaChecker</title>
   <meta name="description" content="Przykładowe pliki JSON z wymaganiami formalnymi pracy dyplomowej dla DiplomaChecker, według wytycznych Politechniki Gdańskiej.">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
-  <script src="assets/requirements.js" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=20261216b">
+  <script src="assets/theme.js?v=20261216b"></script>
+  <script src="assets/requirements.js?v=20261216" defer></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  </svg>
   <header class="wrap site-header">
     <a class="brand" href="./" aria-label="DiplomaChecker">
       <img class="logo" src="assets/logo.svg" alt="" width="45" height="52">
       <span class="brand-name">DiplomaChecker</span>
     </a>
-    <div class="seg" id="lang" role="radiogroup" aria-label="Język / Language">
-      <label><input type="radio" name="lang" value="pl"><span>PL</span></label>
-      <label><input type="radio" name="lang" value="en"><span>EN</span></label>
+    <div class="header-tools">
+      <div class="seg" id="lang" role="radiogroup" aria-label="Język / Language">
+        <label><input type="radio" name="lang" value="pl"><span>PL</span></label>
+        <label><input type="radio" name="lang" value="en"><span>EN</span></label>
+      </div>
+      <button class="icon-btn" id="theme" type="button" aria-label="Tryb ciemny" aria-pressed="false">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
     </div>
   </header>
 
@@ -74,6 +85,7 @@
   <footer class="wrap site-footer">
     <div class="footer-inner">
       <a href="./" data-i18n="back_footer">Pobierz aplikację</a>
+      <a href="tryby.html" data-i18n="modes_footer">Tryby analizy</a>
       <a href="https://github.com/PDF-Diploma-Checker/app" data-i18n="repo">Kod źródłowy</a>
       <a href="https://github.com/PDF-Diploma-Checker/app/issues" data-i18n="issues">Zgłoś problem</a>
       <a href="LICENSE.txt" data-i18n="license">Licencja (AGPL-3.0)</a>

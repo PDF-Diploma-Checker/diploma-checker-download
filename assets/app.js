@@ -15,13 +15,44 @@ const TEXT = {
   pl: {
     title: "Pobierz DiplomaChecker",
     description: "Pobierz DiplomaChecker, aplikację desktopową do sprawdzania prac dyplomowych w formacie PDF. Windows i Linux.",
-    h1: "Pobierz DiplomaChecker",
-    lead: "Bezpłatna aplikacja na Windows i Linux, która sprawdza pracę dyplomową w PDF: formatowanie, język, bibliografię i rysunki. Wybierz system i pobierz instalator.",
-    fact_free: "<strong>Bezpłatna i otwarta.</strong> Bez kont i opłat. Kod źródłowy jest publiczny, na <a href=\"LICENSE.txt\">licencji AGPL-3.0</a>.",
-    fact_local: "<strong>Działa na Twoim komputerze.</strong> Wersja podstawowa sprawdza pracę regułami, bez AI. Wersje CPU i GPU dodają tryb dokładny z modelami AI, które też działają lokalnie: na procesorze albo na karcie graficznej NVIDIA.",
-    fact_private: "<strong>Twoja praca zostaje u Ciebie.</strong> Plik PDF ani jego treść nie są nigdzie wysyłane. Z internetem aplikacja łączy się tylko po to, by sprawdzić aktualizacje, pobrać wspólny słownik i, za Twoją zgodą, modele AI.",
-    fact_report: "<strong>Zgłoszenie błędu tylko za zgodą.</strong> Gdy coś pójdzie nie tak, możesz wysłać nam logi, a jeśli zechcesz, także sprawdzaną pracę. Nic nie zostanie wysłane, dopóki tego nie zaznaczysz i nie zatwierdzisz.",
+    h1: "Sprawdź pracę dyplomową, zanim ją oddasz",
+    lead: "Bezpłatna aplikacja na Windows i Linux, która sprawdza pracę dyplomową w PDF: formatowanie, język, bibliografię i rysunki.",
+    fact_free: "<strong>Bezpłatna i open source</strong> Bez kont i opłat. Kod źródłowy jest publiczny, na <a href=\"LICENSE.txt\">licencji AGPL-3.0</a>.",
+    fact_local: "<strong>Działa lokalnie</strong> Wersja podstawowa sprawdza pracę regułami, bez AI. Wersje CPU i GPU dodają tryb szczegółowy z modelami AI, które też działają na Twoim komputerze: na procesorze albo na karcie graficznej NVIDIA, AMD lub Intel.",
+    fact_private: "<strong>Twoje dane są chronione</strong> Praca nie trafia na żaden serwer ani do zewnętrznych usług AI, więc jej sprawdzenie nie narusza praw autorskich. Z internetem aplikacja łączy się tylko po to, by sprawdzić aktualizacje, pobrać wspólny słownik i, za Twoją zgodą, modele AI.",
+    fact_report: "<strong>Zgłoszenia błędów tylko za zgodą</strong> Gdy coś pójdzie nie tak, możesz wysłać nam logi, a jeśli zechcesz, także sprawdzaną pracę. Nic nie zostanie wysłane, dopóki tego nie zaznaczysz i nie zatwierdzisz.",
     os_label: "System operacyjny",
+    nav_download: "Pobieranie",
+    nav_modes: "Tryby analizy",
+    nav_limits: "Ograniczenia",
+    nav_req: "Wymagania",
+    hero_pill: "Bezpłatna i open source",
+    hero_cta: "Pobierz aplikację",
+    hero_more: "Co sprawdza",
+    chip_format: "Formatowanie",
+    chip_lang: "Język",
+    chip_bib: "Bibliografia",
+    chip_fig: "Rysunki i wykresy",
+    chip_ai: "Ocena treści z AI",
+    why_pill: "Dlaczego DiplomaChecker",
+    why_title: "Twoja praca zostaje na Twoim komputerze",
+    download_pill: "Pobieranie",
+    limits_pill: "Ograniczenia",
+    cli_pill: "Terminal",
+    caution: "<strong>Uwagi aplikacji wymagają krytycznej analizy. Aplikacja może popełniać błędy.</strong> Każdą uwagę sprawdź w pracy, zanim cokolwiek zmienisz. <a href=\"#ograniczenia\">Znane ograniczenia</a>",
+    download_title: "Pobierz instalator",
+    modes_more: "Co obejmuje tryb szybki i szczegółowy",
+    modes_footer: "Tryby analizy",
+    limits_title: "Znane ograniczenia",
+    limits_lead: "Część uwag to fałszywe alarmy. Niektóre znikną w kolejnych wersjach, inne wynikają z tego, jak działa automatyczne sprawdzanie, i zostaną. Najczęstsze z nich:",
+    limit_words: "<strong>Fachowe słowa i skróty jako literówki</strong> Słowa spoza słownika, np. <em>diag</em>, <em>serwonapęd</em> czy nazwy bibliotek, mogą zostać oznaczone jako błąd. Takie słowo możesz dodać do słownika w aplikacji.",
+    limit_extract: "<strong>Słowa sklejone lub rozdzielone przy odczycie PDF</strong> Przeniesienia, ligatury i tekst obok wzorów czasem dają w odczycie słowo, którego w pracy nie ma, np. <em>platformieANYmal</em>.",
+    limit_syntax: "<strong>Zdania bez podmiotu lub orzeczenia</strong> Poprawne równoważniki zdań, podpisy i punkty list mogą zostać zgłoszone jako niepełne zdania.",
+    limit_commas: "<strong>Przecinki</strong> Reguły nie zawsze rozumieją złożone zdania, więc część sugestii o brakującym lub zbędnym przecinku będzie chybiona.",
+    limit_numbers: "<strong>Liczby z kropką</strong> Numery wersji, wzorów czy norm, np. <em>5.0</em> albo <em>(2.13)</em>, mogą zostać wzięte za zły separator dziesiętny.",
+    limit_figures: "<strong>Rysunki w trybie szczegółowym</strong> Model może źle odczytać wartość z wykresu. Gdy nie jest pewien, nie zgłasza błędu, więc część niezgodności zostanie przeoczona.",
+    limit_score: "<strong>Ocena 0–100 jest orientacyjna</strong> Ocenę merytoryczną liczy model AI. Pokazuje, co warto przejrzeć, ale nie zastępuje oceny promotora.",
+    limit_pdf: "<strong>Skany i nietypowe pliki PDF</strong> Aplikacja jest sprawdzana na PDF-ach z Worda i LaTeX-a. Skany i pliki z innych programów są odczytywane gorzej.",
     mode_label: "Sposób pobrania",
     mode_installer: "Instalator",
     mode_cli: "Terminal (CLI)",
@@ -30,19 +61,19 @@ const TEXT = {
     base_desc: "Tryb szybki: analiza formalna i językowa oparta na regułach, bez modeli AI.",
     base_spec: "<span><strong>Zawiera:</strong> spaCy (pl_core_news_lg, en_core_web_lg), Morfeusz 2, Lingua (wykrywanie języka), sprawdzanie pisowni i LanguageTool.</span><span><strong>Wymaga:</strong> środowiska Java (JRE) w systemie, potrzebnego dla LanguageTool. Karta graficzna nie jest używana.</span>",
     cpu_name: "CPU",
-    cpu_desc: "Zawartość wersji podstawowej oraz tryb dokładny (modele AI) liczony na procesorze.",
-    cpu_spec: "<span><strong>Dodaje:</strong> llama-cpp-python z modelami Gemma 3 12B i Qwen2.5-VL 7B (kwantyzacja Q4_K_M) oraz sentence-transformers z PyTorch w wersji CPU.</span><span><strong>Wymaga:</strong> tego samego co wersja podstawowa oraz ok. 14 GB wolnego miejsca na modele, pobierane przy pierwszym użyciu trybu dokładnego. Analiza na procesorze trwa bardzo długo.</span>",
-    gpu_name: "Rozszerzona (GPU, CUDA)",
-    gpu_desc: "Zawartość wersji CPU, a tryb dokładny jest przyspieszany na karcie graficznej przez CUDA.",
-    gpu_spec: "<span><strong>Zmienia:</strong> PyTorch z CUDA 12.8 oraz llama-cpp-python skompilowany z obsługą CUDA (warstwy modelu są przenoszone na GPU).</span><span><strong>Wymaga:</strong> karty graficznej NVIDIA z obsługą CUDA, sterownika zgodnego z CUDA 12.8 (od wersji 570) oraz zalecanych min. 8 GB VRAM. Pozostałe wymagania jak w wersji CPU. Karty AMD i Intel nie są obsługiwane.</span>",
+    cpu_desc: "Zawartość wersji podstawowej oraz tryb szczegółowy (modele AI) liczony na procesorze.",
+    cpu_spec: "<span><strong>Dodaje:</strong> llama-cpp-python z modelami Gemma 3 12B i Qwen2.5-VL 7B (kwantyzacja Q4_K_M) oraz sentence-transformers z PyTorch w wersji CPU.</span><span><strong>Wymaga:</strong> tego samego co wersja podstawowa oraz ok. 14 GB wolnego miejsca na modele, pobierane przy pierwszym użyciu trybu szczegółowego. Analiza na procesorze trwa bardzo długo.</span>",
+    gpu_name: "Rozszerzona (GPU)",
+    gpu_desc: "Zawartość wersji CPU, a tryb szczegółowy liczy na karcie graficznej: NVIDIA przez CUDA, AMD i Intel przez Vulkan.",
+    gpu_spec: "<span><strong>Zmienia:</strong> PyTorch z CUDA 12.8 oraz llama.cpp w dwóch wersjach, z CUDA i z Vulkanem. Aplikacja sama wybiera właściwą przy starcie.</span><span><strong>Wymaga:</strong> karty NVIDIA ze sterownikiem zgodnym z CUDA 12.8 (od wersji 570) albo karty AMD lub Intel z aktualnym sterownikiem obsługującym Vulkan. Zalecane min. 8 GB pamięci karty. Pozostałe wymagania jak w wersji CPU.</span>",
     install_title: "Instalacja",
     win_1: "Uruchom pobrany plik <strong>DiplomaChecker-Installer-windows.exe</strong>.",
     win_2: "Jeśli Windows pokaże ekran „Windows ochronił Twój komputer”, wybierz <strong>Więcej informacji</strong>, a potem <strong>Uruchom mimo to</strong>. Aplikacja nie jest jeszcze podpisana certyfikatem wydawcy.",
-    win_3: "Wybierz wariant aplikacji (instalator sam wykryje kartę NVIDIA i podpowie najlepszy) oraz folder instalacji, a następnie kliknij <strong>Zainstaluj</strong>.",
+    win_3: "Wybierz wariant aplikacji (instalator wykrywa kartę NVIDIA i podpowiada najlepszy; przy karcie AMD lub Intel wybierz GPU samodzielnie) oraz folder instalacji, a następnie kliknij <strong>Zainstaluj</strong>.",
     lin_1: "Otwórz terminal w folderze z pobranym plikiem i nadaj mu uprawnienia do uruchomienia: <code>chmod +x DiplomaChecker-Installer-linux</code>",
     lin_2: "Uruchom instalator: <code>./DiplomaChecker-Installer-linux</code>",
-    lin_3: "Wybierz wariant aplikacji (instalator sam wykryje kartę NVIDIA i podpowie najlepszy) oraz folder instalacji, a następnie kliknij <strong>Zainstaluj</strong>.",
-    models_note: "W trybie dokładnym aplikacja zapyta o zgodę na pobranie modeli AI (Gemma i Qwen2.5-VL). Potrzebne jest wtedy połączenie z internetem.",
+    lin_3: "Wybierz wariant aplikacji (instalator wykrywa kartę NVIDIA i podpowiada najlepszy; przy karcie AMD lub Intel wybierz GPU samodzielnie) oraz folder instalacji, a następnie kliknij <strong>Zainstaluj</strong>.",
+    models_note: "W trybie szczegółowym aplikacja zapyta o zgodę na pobranie modeli AI (Gemma i Qwen2.5-VL). Potrzebne jest wtedy połączenie z internetem.",
     req_hint: "Do dokumentu możesz dołączyć plik wymagań formalnych (JSON). Przykładowe pliki i opis pól: <a href=\"wymagania.html\">wymagania formalne</a>.",
     req_footer: "Wymagania formalne",
     shot_alt: "Okno startowe DiplomaChecker z listą dokumentów",
@@ -51,7 +82,7 @@ const TEXT = {
     license: "Licencja (AGPL-3.0)",
     soon: "Wkrótce",
     installer_name: "Instalator",
-    installer_desc: "Sam wykrywa kartę NVIDIA i podpowiada odpowiedni wariant, pobiera najnowsze wydanie i dodaje aplikację do menu. Bez łączenia części i rozpakowywania.",
+    installer_desc: "Podpowiada odpowiedni wariant, pobiera najnowsze wydanie i dodaje aplikację do menu. Bez łączenia części i rozpakowywania.",
     installer_action: "Pobierz instalator",
     installer_hint_windows: "Windows może ostrzec, że plik nie ma certyfikatu wydawcy. Wybierz wtedy <strong>Więcej informacji</strong>, a potem <strong>Uruchom mimo to</strong>.",
     installer_hint_linux: "Po pobraniu pozwól na uruchomienie pliku: <code>chmod +x DiplomaChecker-Installer-linux</code>",
@@ -69,15 +100,15 @@ const TEXT = {
     cli_base_name: "Podstawowa",
     cli_base_desc: "Tylko tryb szybki, bez modeli AI.",
     cli_cpu_name: "CPU",
-    cli_cpu_desc: "Tryb szybki i dokładny z modelami AI na procesorze. Modele (ok. 14 GB) pobierzesz poleceniem /modele pobierz.",
-    cli_gpu_name: "Rozszerzona (GPU, CUDA)",
-    cli_gpu_desc: "Jak wersja CPU, a tryb dokładny liczy na karcie graficznej NVIDIA. Wymagania jak dla wersji GPU powyżej.",
+    cli_cpu_desc: "Tryb szybki i szczegółowy z modelami AI na procesorze. Modele (ok. 14 GB) pobierzesz poleceniem /modele pobierz.",
+    cli_gpu_name: "Rozszerzona (GPU)",
+    cli_gpu_desc: "Jak wersja CPU, a tryb szczegółowy liczy na karcie graficznej NVIDIA, AMD lub Intel. Wymagania jak dla wersji GPU powyżej.",
     cli_download: "Pobierz",
     cli_part: (n) => `Część ${n}`,
     cli_meta: (tag) => `Wersja terminalowa z wydania ${tag}.`,
     cli_one_title: "Instalacja jednym poleceniem",
     cli_one_lead: "Bez części i ręcznego łączenia: polecenie samo znajdzie najnowsze wydanie, pobierze wszystkie części, sprawdzi sumę kontrolną i rozpakuje program. Wybierz wariant:",
-    cli_one_gpu: "Z kartą NVIDIA (GPU)",
+    cli_one_gpu: "Z kartą graficzną NVIDIA, AMD lub Intel (GPU)",
     cli_one_cpu: "Z AI na procesorze (CPU)",
     cli_one_base: "Podstawowa (bez AI)",
     cli_one_linux_note: "Wymaga <code>bash</code> i <code>curl</code>. Archiwum nie jest zapisywane na dysku, więc nie potrzeba miejsca na dodatkową kopię. Program trafia do <code>~/.local/share/DiplomaChecker-cli</code>, a polecenie <code>diplomachecker-cli</code> do <code>~/.local/bin</code>. Ten sam wiersz aktualizuje program. Skrypt: <a href=\"install-cli.sh\">install-cli.sh</a>.",
@@ -95,13 +126,44 @@ const TEXT = {
   en: {
     title: "Download DiplomaChecker",
     description: "Download DiplomaChecker, a desktop app for checking diploma theses in PDF format. Windows and Linux.",
-    h1: "Download DiplomaChecker",
-    lead: "A free app for Windows and Linux that checks a diploma thesis in PDF: formatting, language, bibliography and figures. Choose your system and download the installer.",
-    fact_free: "<strong>Free and open.</strong> No accounts, no fees. The source code is public under the <a href=\"LICENSE.txt\">AGPL-3.0 license</a>.",
-    fact_local: "<strong>Runs on your computer.</strong> The basic build checks the thesis with rules, without AI. The CPU and GPU builds add a detailed mode with AI models that also run locally: on the processor or on an NVIDIA graphics card.",
-    fact_private: "<strong>Your thesis stays with you.</strong> The PDF and its text are never sent anywhere. The app goes online only to check for updates, fetch the shared dictionary and, with your permission, download the AI models.",
-    fact_report: "<strong>Bug reports only with your consent.</strong> If something goes wrong, you can send us the logs and, if you choose, the thesis being checked. Nothing is sent until you tick the box and confirm.",
+    h1: "Check your thesis before you hand it in",
+    lead: "A free app for Windows and Linux that checks a diploma thesis in PDF: formatting, language, bibliography and figures.",
+    fact_free: "<strong>Free and open source</strong> No accounts, no fees. The source code is public under the <a href=\"LICENSE.txt\">AGPL-3.0 license</a>.",
+    fact_local: "<strong>Runs locally</strong> The basic build checks the thesis with rules, without AI. The CPU and GPU builds add a detailed mode with AI models that also run on your computer: on the processor or on an NVIDIA, AMD or Intel graphics card.",
+    fact_private: "<strong>Your data is protected</strong> The thesis is never sent to a server or to an external AI service, so checking it does not infringe copyright. The app goes online only to check for updates, fetch the shared dictionary and, with your permission, download the AI models.",
+    fact_report: "<strong>Bug reports only with your consent</strong> If something goes wrong, you can send us the logs and, if you choose, the thesis being checked. Nothing is sent until you tick the box and confirm.",
     os_label: "Operating system",
+    nav_download: "Download",
+    nav_modes: "Analysis modes",
+    nav_limits: "Limitations",
+    nav_req: "Requirements",
+    hero_pill: "Free and open source",
+    hero_cta: "Download the app",
+    hero_more: "What it checks",
+    chip_format: "Formatting",
+    chip_lang: "Language",
+    chip_bib: "Bibliography",
+    chip_fig: "Figures and charts",
+    chip_ai: "AI content review",
+    why_pill: "Why DiplomaChecker",
+    why_title: "Your thesis stays on your computer",
+    download_pill: "Download",
+    limits_pill: "Limitations",
+    cli_pill: "Terminal",
+    caution: "<strong>Review every finding critically. The app can make mistakes.</strong> Check each comment in the thesis before you change anything. <a href=\"#ograniczenia\">Known limitations</a>",
+    download_title: "Download the installer",
+    modes_more: "What fast and detailed mode cover",
+    modes_footer: "Analysis modes",
+    limits_title: "Known limitations",
+    limits_lead: "Some findings are false alarms. Some will go away in later versions, others come from how automatic checking works and will stay. The most common ones:",
+    limit_words: "<strong>Technical words and abbreviations as typos</strong> Words missing from the dictionary, such as <em>diag</em>, <em>servo drive</em> or library names, can be marked as errors. You can add such a word to the dictionary in the app.",
+    limit_extract: "<strong>Words joined or split when the PDF is read</strong> Hyphenation, ligatures and text next to formulas sometimes produce a word that is not in the thesis, e.g. <em>platformANYmal</em>.",
+    limit_syntax: "<strong>Sentences without a subject or verb</strong> Correct verbless sentences, captions and list items can be reported as incomplete sentences.",
+    limit_commas: "<strong>Commas</strong> The rules do not always understand complex sentences, so some suggestions about a missing or extra comma will be wrong.",
+    limit_numbers: "<strong>Numbers with a dot</strong> Version, equation or standard numbers, such as <em>5.0</em> or <em>(2.13)</em>, can be taken for a wrong decimal separator.",
+    limit_figures: "<strong>Figures in detailed mode</strong> The model can misread a value on a chart. When it is not sure, it reports nothing, so some mismatches will be missed.",
+    limit_score: "<strong>The 0–100 score is a guide</strong> The content score comes from an AI model. It shows what is worth a look, but it does not replace the supervisor's assessment.",
+    limit_pdf: "<strong>Scans and unusual PDF files</strong> The app is tested on PDFs from Word and LaTeX. Scans and files from other programs are read less reliably.",
     mode_label: "Download method",
     mode_installer: "Installer",
     mode_cli: "Terminal (CLI)",
@@ -112,16 +174,16 @@ const TEXT = {
     cpu_name: "CPU",
     cpu_desc: "Everything in the basic build, plus detailed mode (AI models) running on the processor.",
     cpu_spec: "<span><strong>Adds:</strong> llama-cpp-python with the Gemma 3 12B and Qwen2.5-VL 7B models (Q4_K_M quantization) and sentence-transformers with the CPU build of PyTorch.</span><span><strong>Requires:</strong> the same as the basic build, plus about 14 GB of free disk space for the models, downloaded the first time detailed mode is used. Analysis on the processor takes a very long time.</span>",
-    gpu_name: "Extended (GPU, CUDA)",
-    gpu_desc: "Everything in the CPU build, with detailed mode accelerated on the graphics card through CUDA.",
-    gpu_spec: "<span><strong>Changes:</strong> PyTorch with CUDA 12.8 and llama-cpp-python compiled with CUDA support (model layers are offloaded to the GPU).</span><span><strong>Requires:</strong> an NVIDIA graphics card with CUDA support, a driver compatible with CUDA 12.8 (version 570 or newer) and, as recommended, at least 8 GB of VRAM. Other requirements as in the CPU build. AMD and Intel graphics cards are not supported.</span>",
+    gpu_name: "Extended (GPU)",
+    gpu_desc: "Everything in the CPU build, with detailed mode on the graphics card: NVIDIA through CUDA, AMD and Intel through Vulkan.",
+    gpu_spec: "<span><strong>Changes:</strong> PyTorch with CUDA 12.8 and llama.cpp in two builds, with CUDA and with Vulkan. The app picks the right one when it starts.</span><span><strong>Requires:</strong> an NVIDIA card with a driver compatible with CUDA 12.8 (version 570 or newer), or an AMD or Intel card with an up-to-date driver that supports Vulkan. At least 8 GB of graphics memory recommended. Other requirements as in the CPU build.</span>",
     install_title: "Installation",
     win_1: "Run the downloaded <strong>DiplomaChecker-Installer-windows.exe</strong>.",
     win_2: "If Windows shows “Windows protected your PC”, choose <strong>More info</strong>, then <strong>Run anyway</strong>. The app is not signed with a publisher certificate yet.",
-    win_3: "Choose a build (the installer detects an NVIDIA card and suggests the best fit) and an install folder, then click <strong>Install</strong>.",
+    win_3: "Choose a build (the installer detects an NVIDIA card and suggests the best fit; with an AMD or Intel card choose GPU yourself) and an install folder, then click <strong>Install</strong>.",
     lin_1: "Open a terminal in the folder with the downloaded file and allow it to run: <code>chmod +x DiplomaChecker-Installer-linux</code>",
     lin_2: "Start the installer: <code>./DiplomaChecker-Installer-linux</code>",
-    lin_3: "Choose a build (the installer detects an NVIDIA card and suggests the best fit) and an install folder, then click <strong>Install</strong>.",
+    lin_3: "Choose a build (the installer detects an NVIDIA card and suggests the best fit; with an AMD or Intel card choose GPU yourself) and an install folder, then click <strong>Install</strong>.",
     models_note: "In detailed mode the app asks for your permission to download the AI models (Gemma and Qwen2.5-VL). An internet connection is needed for that.",
     req_hint: "You can attach a file with formatting requirements (JSON) to a document. Example files and a description of the fields: <a href=\"wymagania.html\">formatting requirements</a>.",
     req_footer: "Formatting requirements",
@@ -131,7 +193,7 @@ const TEXT = {
     license: "License (AGPL-3.0)",
     soon: "Coming soon",
     installer_name: "Installer",
-    installer_desc: "Detects an NVIDIA card and suggests a build, downloads the newest release and adds the app to the menu. No parts to join, nothing to unpack.",
+    installer_desc: "Suggests a build, downloads the newest release and adds the app to the menu. No parts to join, nothing to unpack.",
     installer_action: "Download the installer",
     installer_hint_windows: "Windows may warn that the file has no publisher certificate. If so, choose <strong>More info</strong>, then <strong>Run anyway</strong>.",
     installer_hint_linux: "After downloading, allow the file to run: <code>chmod +x DiplomaChecker-Installer-linux</code>",
@@ -150,14 +212,14 @@ const TEXT = {
     cli_base_desc: "Fast mode only, no AI models.",
     cli_cpu_name: "CPU",
     cli_cpu_desc: "Fast and detailed mode with AI models on the processor. Download the models (about 14 GB) with /models download.",
-    cli_gpu_name: "Extended (GPU, CUDA)",
-    cli_gpu_desc: "Like the CPU build, with detailed mode on an NVIDIA graphics card. Requirements as for the GPU build above.",
+    cli_gpu_name: "Extended (GPU)",
+    cli_gpu_desc: "Like the CPU build, with detailed mode on an NVIDIA, AMD or Intel graphics card. Requirements as for the GPU build above.",
     cli_download: "Download",
     cli_part: (n) => `Part ${n}`,
     cli_meta: (tag) => `Terminal version from release ${tag}.`,
     cli_one_title: "Install with one command",
     cli_one_lead: "No parts to join by hand: the command finds the newest release, downloads every part, checks the checksum and unpacks the program. Choose a build:",
-    cli_one_gpu: "With an NVIDIA card (GPU)",
+    cli_one_gpu: "With an NVIDIA, AMD or Intel graphics card (GPU)",
     cli_one_cpu: "With AI on the processor (CPU)",
     cli_one_base: "Basic (no AI)",
     cli_one_linux_note: "Needs <code>bash</code> and <code>curl</code>. The archive is not stored on the disk, so no space is needed for an extra copy. The program goes to <code>~/.local/share/DiplomaChecker-cli</code> and the <code>diplomachecker-cli</code> command to <code>~/.local/bin</code>. The same line updates the program. Script: <a href=\"install-cli.sh\">install-cli.sh</a>.",
@@ -256,7 +318,9 @@ const latestRelease = () => state.releases.find((r) => !r.prerelease) || state.r
 
 /* --------------------------------------------------------------- rendering */
 function setAction(link, { href, label, ariaLabel }) {
-  link.textContent = label;
+  const text = link.querySelector("[data-label]");   // the installer button keeps its icon
+  if (text) text.textContent = label;
+  else link.textContent = label;
   link.setAttribute("aria-label", ariaLabel || label);
   if (href) {
     link.href = href;
@@ -296,7 +360,7 @@ function renderInstaller() {
     return;
   }
   if (!state.loaded) {
-    size.textContent = "";
+    size.innerHTML = '<span class="skeleton"></span>';   // the size arrives with the list of releases
     setAction(link, { label: tr("installer_action"), ariaLabel: tr("loading") });
     return;
   }
@@ -362,6 +426,10 @@ function renderNotice() {
 function renderMeta() {
   const meta = $("#release-meta");
   meta.textContent = "";
+  if (!state.loaded) {
+    meta.innerHTML = '<span class="skeleton"></span>';
+    return;
+  }
   const release = latestRelease();
   if (!release) return;
   meta.append(TEXT[state.lang].release_meta(release.tag, formatDate(release.date)) + " ");
@@ -385,6 +453,16 @@ function render() {
   renderMeta();
 }
 
+/* The screenshot follows the theme: the dark app on a dark page. There is a dark screenshot of the Polish window only,
+   so the English page keeps the light one. */
+const DARK_SHOTS = { pl: "assets/img/app-pl-dark.webp" };
+function renderShot() {
+  const dark = typeof window.dcIsDark === "function" && window.dcIsDark();
+  const src = (dark && DARK_SHOTS[state.lang]) || `assets/img/app-${state.lang}.webp`;
+  const shot = $("#shot");
+  if (shot.getAttribute("src") !== src) shot.src = src;
+}
+
 function applyLang() {
   document.documentElement.lang = state.lang;
   document.title = tr("title");
@@ -393,9 +471,8 @@ function applyLang() {
   for (const el of $$("[data-i18n]")) el.textContent = tr(el.dataset.i18n);
   for (const el of $$("[data-i18n-html]")) el.innerHTML = tr(el.dataset.i18nHtml);   // our own constant strings
   for (const el of $$("[data-i18n-aria]")) el.setAttribute("aria-label", tr(el.dataset.i18nAria));
-  const shot = $("#shot");
-  shot.src = `assets/img/app-${state.lang}.webp`;
-  shot.alt = tr("shot_alt");
+  renderShot();
+  $("#shot").alt = tr("shot_alt");
   for (const input of $$("#lang input")) input.checked = input.value === state.lang;
   render();
 }
@@ -419,6 +496,7 @@ function init() {
     render();
   });
 
+  document.addEventListener("dc-theme", renderShot);
   applyLang();
 
   loadReleases()
